@@ -1,3 +1,4 @@
+
 package az.dev.ticketingservice.entity;
 
 import az.dev.ticketingservice.enums.BookingStatus;
@@ -23,10 +24,6 @@ import java.util.UUID;
                 @Index(
                         name = "idx_booking_status_expires_at",
                         columnList = "status, expires_at"
-                ),
-                @Index(
-                        name = "idx_booking_user_id",
-                        columnList = "user_id"
                 )
         }
 )
@@ -40,30 +37,26 @@ public class Booking {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BookingStatus status =  BookingStatus.PENDING;
+    private BookingStatus status = BookingStatus.PENDING;
 
-    @Column(nullable = false, name= "idempotency_key")
+    @Column(name = "idempotency_key", nullable = false)
     private String idempotencyKey;
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(
-            name = "total_amount",
-            nullable = false,
-            precision = 12,
-            scale = 2
-    )    private BigDecimal totalAmount;
+    @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
+    private BigDecimal totalAmount;
 
     @Column(nullable = false)
     private Instant expiresAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name= "user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, name= "event_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "event_id", nullable = false)
     private Event event;
 
     @Version
