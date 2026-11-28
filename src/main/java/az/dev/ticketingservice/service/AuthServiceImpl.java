@@ -28,7 +28,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user =map(request);
         String encodedPassword = passwordEncoder.encode(request.getPassword());
-        user.setPassword(encodedPassword);
+        user.setPasswordHash(encodedPassword);
         User registeredUser = userRepository.save(user);
 
         return map(registeredUser);
