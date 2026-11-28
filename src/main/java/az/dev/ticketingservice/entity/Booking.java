@@ -6,11 +6,30 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "bookings")
+@Table(
+        name = "bookings",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_booking_user_idempotency_key",
+                        columnNames = {"user_id", "idempotency_key"}
+                )
+        },
+        indexes = {
+                @Index(
+                        name = "idx_booking_status_expires_at",
+                        columnList = "status, expires_at"
+                ),
+                @Index(
+                        name = "idx_booking_user_id",
+                        columnList = "user_id"
+                )
+        }
+)
 @Getter
 @Setter
 public class Booking {
@@ -21,7 +40,7 @@ public class Booking {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BookingStatus bookingStatus =  BookingStatus.PENDING;
+    private BookingStatus status =  BookingStatus.PENDING;
 
     @Column(nullable = false, name= "idempotency_key")
     private String idempotencyKey;
@@ -29,8 +48,12 @@ public class Booking {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(nullable = false)
-    private Long totalSeats;
+    @Column(
+            name = "total_amount",
+            nullable = false,
+            precision = 12,
+            scale = 2
+    )    private BigDecimal totalAmount;
 
     @Column(nullable = false)
     private Instant expiresAt;
@@ -40,8 +63,12 @@ public class Booking {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false)
+    @JoinColumn(nullable = false, name= "event_id")
     private Event event;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 
     @PrePersist
     public void onCreate() {
