@@ -1,6 +1,8 @@
 package az.dev.ticketingservice.service;
 
+import az.dev.ticketingservice.dto.request.LoginCustomerRequest;
 import az.dev.ticketingservice.dto.request.RegisterCustomerRequest;
+import az.dev.ticketingservice.dto.response.LoginCustomerResponse;
 import az.dev.ticketingservice.dto.response.RegisterCustomerResponse;
 import az.dev.ticketingservice.entity.User;
 import az.dev.ticketingservice.exception.UserException;
@@ -8,8 +10,6 @@ import az.dev.ticketingservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Locale;
 
 import static az.dev.ticketingservice.util.Mapper.map;
 
@@ -22,6 +22,9 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private JwtService jwtService;
+
     @Override
     public RegisterCustomerResponse registerCustomer(RegisterCustomerRequest request) {
         if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase())) throw new UserException("Email already exists");
@@ -32,5 +35,15 @@ public class AuthServiceImpl implements AuthService {
         User registeredUser = userRepository.save(user);
 
         return map(registeredUser);
+    }
+
+    @Override
+    public LoginCustomerResponse loginCustomer(LoginCustomerRequest request) {
+        User user = userRepository.findByEmail(request.getEmail().trim().toLowerCase()).orElseThrow(() -> new UserException("User not found"));
+        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) throw new UserException("Wrong password");
+
+        String token = jwtService.generateToken(user);
+
+        return map(user, token);
     }
 }
