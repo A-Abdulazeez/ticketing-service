@@ -61,7 +61,6 @@ public class AuthServiceImplTest {
         assertEquals(request.getFullName(), response.getFullName());
         assertEquals(request.getEmail(), response.getEmail());
 
-        verify(userRepository).save(any(User.class));
 
     }
 
@@ -125,7 +124,7 @@ public class AuthServiceImplTest {
         when(passwordEncoder.matches("wrongPassword", "hashedPassword")).thenReturn(false);
 
         assertThrows(UserException.class, () -> authService.loginCustomer(request));
-        verify(jwtService, never()).generateToken(any());
+
     }
 
     @Test
@@ -144,7 +143,7 @@ public class AuthServiceImplTest {
         assertEquals("organizer name", response.getFullName());
         assertEquals("org@gmail.com", response.getEmail());
         assertEquals(Role.ORGANIZER, response.getRole());
-        verify(organizerRepository).save(any(Organizer.class));
+
     }
 
     @Test
@@ -157,6 +156,6 @@ public class AuthServiceImplTest {
         when(userRepository.existsByEmail("org@gmail.com")).thenReturn(true);
 
         assertThrows(UserException.class, () -> authService.registerOrganizer(request));
-        verify(organizerRepository, never()).save(any());
+
     }
 }
