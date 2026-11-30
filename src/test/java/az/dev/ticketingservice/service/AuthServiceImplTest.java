@@ -2,11 +2,15 @@ package az.dev.ticketingservice.service;
 
 import az.dev.ticketingservice.dto.request.LoginCustomerRequest;
 import az.dev.ticketingservice.dto.request.RegisterCustomerRequest;
+import az.dev.ticketingservice.dto.request.RegisterOrganizerRequest;
 import az.dev.ticketingservice.dto.response.LoginCustomerResponse;
 import az.dev.ticketingservice.dto.response.RegisterCustomerResponse;
+import az.dev.ticketingservice.dto.response.RegisterOrganizerResponse;
+import az.dev.ticketingservice.entity.Organizer;
 import az.dev.ticketingservice.entity.User;
 import az.dev.ticketingservice.enums.Role;
 import az.dev.ticketingservice.exception.UserException;
+import az.dev.ticketingservice.repository.OrganizerRepository;
 import az.dev.ticketingservice.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +33,9 @@ public class AuthServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private OrganizerRepository organizerRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -118,5 +125,38 @@ public class AuthServiceImplTest {
         when(passwordEncoder.matches("wrongPassword", "hashedPassword")).thenReturn(false);
 
         assertThrows(UserException.class, () -> authService.loginCustomer(request));
+        verify(jwtService, never()).generateToken(any());
+    }
+
+    @Test
+    public void registerOrganizer_withValidRequest_shouldRegisterOrganizerWithOrganizerRole() {
+        RegisterOrganizerRequest request = new RegisterOrganizerRequest();
+        request.setFullName("organizer name");
+        request.setEmail("org@gmail.com");
+        request.setPassword("password123");
+
+        when(userRepository.existsByEmail("org@gmail.com")).thenReturn(false);
+        when(passwordEncoder.encode("password123")).thenReturn("hashedPassword");
+        when(organizerRepository.save(any(Organizer.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        RegisterOrganizerResponse response = authService.registerOrganizer(request);
+
+        assertEquals("organizer name", response.getFullName());
+        assertEquals("org@gmail.com", response.getEmail());
+        assertEquals(Role.ORGANIZER, response.getRole());
+        verify(organizerRepository).save(any(Organizer.class));
+    }
+
+    @Test
+    public void registerOrganizer_whenEmailAlreadyExists_shouldThrowUserException() {
+        RegisterOrganizerRequest request = new RegisterOrganizerRequest();
+        request.setFullName("organizer name");
+        request.setEmail("org@gmail.com");
+        request.setPassword("password123");
+
+        when(userRepository.existsByEmail("org@gmail.com")).thenReturn(true);
+
+        assertThrows(UserException.class, () -> authService.registerOrganizer(request));
+        verify(organizerRepository, never()).save(any());
     }
 }

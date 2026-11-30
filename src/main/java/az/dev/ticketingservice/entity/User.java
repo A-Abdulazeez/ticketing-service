@@ -11,6 +11,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
+@Inheritance(strategy = InheritanceType.JOINED)
 @Setter
 @Getter
 public class User {

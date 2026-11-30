@@ -41,6 +41,11 @@ public class Event {
     @Column(nullable = false)
     private Instant endTime;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "organizer_id", nullable = false)
+    private Organizer organizer;
+
+
     @PrePersist
     protected void onCreate() {
         createdAt = Instant.now();

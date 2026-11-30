@@ -2,10 +2,14 @@ package az.dev.ticketingservice.service;
 
 import az.dev.ticketingservice.dto.request.LoginCustomerRequest;
 import az.dev.ticketingservice.dto.request.RegisterCustomerRequest;
+import az.dev.ticketingservice.dto.request.RegisterOrganizerRequest;
 import az.dev.ticketingservice.dto.response.LoginCustomerResponse;
 import az.dev.ticketingservice.dto.response.RegisterCustomerResponse;
+import az.dev.ticketingservice.dto.response.RegisterOrganizerResponse;
+import az.dev.ticketingservice.entity.Organizer;
 import az.dev.ticketingservice.entity.User;
 import az.dev.ticketingservice.exception.UserException;
+import az.dev.ticketingservice.repository.OrganizerRepository;
 import az.dev.ticketingservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +22,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private OrganizerRepository organizerRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -35,6 +42,18 @@ public class AuthServiceImpl implements AuthService {
         User registeredUser = userRepository.save(user);
 
         return map(registeredUser);
+    }
+
+    @Override
+    public RegisterOrganizerResponse registerOrganizer(RegisterOrganizerRequest request) {
+        if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase())) throw new UserException("Email already exists");
+
+        Organizer organizer = map(request);
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+        organizer.setPasswordHash(encodedPassword);
+        Organizer registeredOrganizer = organizerRepository.save(organizer);
+
+        return map(registeredOrganizer);
     }
 
     @Override

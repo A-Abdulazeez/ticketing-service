@@ -1,10 +1,14 @@
 package az.dev.ticketingservice.integration;
 
 import az.dev.ticketingservice.dto.request.RegisterCustomerRequest;
+import az.dev.ticketingservice.dto.request.RegisterOrganizerRequest;
 import az.dev.ticketingservice.dto.response.RegisterCustomerResponse;
+import az.dev.ticketingservice.dto.response.RegisterOrganizerResponse;
+import az.dev.ticketingservice.entity.Organizer;
 import az.dev.ticketingservice.entity.User;
 import az.dev.ticketingservice.enums.Role;
 import az.dev.ticketingservice.exception.UserException;
+import az.dev.ticketingservice.repository.OrganizerRepository;
 import az.dev.ticketingservice.repository.UserRepository;
 import az.dev.ticketingservice.service.AuthService;
 import org.junit.jupiter.api.Test;
@@ -21,6 +25,9 @@ public class RegistrationIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private OrganizerRepository organizerRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -72,5 +79,22 @@ public class RegistrationIntegrationTest {
         assertNotNull(savedUser.getCreatedAt());
         assertEquals(Role.CUSTOMER, savedUser.getRole());
 
+    }
+
+    @Test
+    public void registerOrganizer_withValidRequest_shouldPersistOrganizerWithOrganizerRole() {
+        RegisterOrganizerRequest request = new RegisterOrganizerRequest();
+        request.setFullName("Organizer One");
+        request.setEmail("organizer@gmail.com");
+        request.setPassword("password123");
+
+        RegisterOrganizerResponse response = authService.registerOrganizer(request);
+        Organizer savedOrganizer = organizerRepository.findByEmail("organizer@gmail.com").orElseThrow();
+
+        assertEquals(Role.ORGANIZER, response.getRole());
+        assertEquals(Role.ORGANIZER, savedOrganizer.getRole());
+        assertTrue(passwordEncoder.matches("password123", savedOrganizer.getPasswordHash()));
+        assertNotNull(savedOrganizer.getId());
+        assertNotNull(savedOrganizer.getCreatedAt());
     }
 }
