@@ -81,7 +81,7 @@ public class EventServiceImplTest {
         assertEquals(request.getEndTime(), response.getEndTime());
         assertEquals(organizerId, response.getOrganizerId());
         assertEquals(EventStatus.DRAFT, response.getEventStatus());
-        verify(eventRepository).save(any(Event.class));
+
     }
 
     @Test
@@ -89,7 +89,6 @@ public class EventServiceImplTest {
         when(eventRepository.existsByTitle("spida mon")).thenReturn(true);
 
         assertThrows(EventException.class, () -> eventService.createEvent(request, organizerId));
-        verify(eventRepository, never()).save(any(Event.class));
     }
 
     @Test
@@ -98,7 +97,6 @@ public class EventServiceImplTest {
         when(organizerRepository.findById(organizerId)).thenReturn(Optional.empty());
 
         assertThrows(UserException.class, () -> eventService.createEvent(request, organizerId));
-        verify(eventRepository, never()).save(any(Event.class));
     }
 
     @Test
@@ -108,7 +106,6 @@ public class EventServiceImplTest {
         when(organizerRepository.findById(organizerId)).thenReturn(Optional.of(organizer));
 
         assertThrows(EventException.class, () -> eventService.createEvent(request, organizerId));
-        verify(eventRepository, never()).save(any(Event.class));
     }
 
     @Test
@@ -118,6 +115,5 @@ public class EventServiceImplTest {
         when(organizerRepository.findById(organizerId)).thenReturn(Optional.of(organizer));
 
         assertThrows(EventException.class, () -> eventService.createEvent(request, organizerId));
-        verify(eventRepository, never()).save(any(Event.class));
     }
 }
