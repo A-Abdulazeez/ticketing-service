@@ -16,7 +16,8 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/ticketing/v1/auth/register"
+                                "/ticketing/v1/auth/register",
+                                "/ticketing/v1/auth/login"
                         ).permitAll()
                         .anyRequest().authenticated()
                 );
