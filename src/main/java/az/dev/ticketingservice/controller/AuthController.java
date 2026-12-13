@@ -1,6 +1,8 @@
 package az.dev.ticketingservice.controller;
 
+import az.dev.ticketingservice.dto.request.LoginCustomerRequest;
 import az.dev.ticketingservice.dto.request.RegisterCustomerRequest;
+import az.dev.ticketingservice.dto.response.LoginCustomerResponse;
 import az.dev.ticketingservice.dto.response.RegisterCustomerResponse;
 import az.dev.ticketingservice.service.AuthService;
 import jakarta.validation.Valid;
@@ -23,6 +25,12 @@ public class AuthController {
     public ResponseEntity<RegisterCustomerResponse> registerCustomer(@Valid @RequestBody RegisterCustomerRequest registerCustomerRequest) {
         RegisterCustomerResponse response = authService.registerCustomer(registerCustomerRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginCustomerResponse> loginCustomer(@Valid @RequestBody LoginCustomerRequest loginCustomerRequest) {
+        LoginCustomerResponse response = authService.loginCustomer(loginCustomerRequest);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
 
