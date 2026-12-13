@@ -1,9 +1,11 @@
 package az.dev.ticketingservice.service;
 
 import az.dev.ticketingservice.dto.request.LoginCustomerRequest;
+import az.dev.ticketingservice.dto.request.LoginOrganizerRequest;
 import az.dev.ticketingservice.dto.request.RegisterCustomerRequest;
 import az.dev.ticketingservice.dto.request.RegisterOrganizerRequest;
 import az.dev.ticketingservice.dto.response.LoginCustomerResponse;
+import az.dev.ticketingservice.dto.response.LoginOrganizerResponse;
 import az.dev.ticketingservice.dto.response.RegisterCustomerResponse;
 import az.dev.ticketingservice.dto.response.RegisterOrganizerResponse;
 import az.dev.ticketingservice.entity.Organizer;
@@ -64,5 +66,21 @@ public class AuthServiceImpl implements AuthService {
         String token = jwtService.generateToken(user);
 
         return map(user, token);
+    }
+
+    @Override
+    public LoginOrganizerResponse loginOrganizer(LoginOrganizerRequest request) {
+        Organizer organizer = organizerRepository.findByEmail(request.getEmail().trim().toLowerCase())
+                .orElseThrow(() -> new UserException("Organizer not found"));
+        if (!passwordEncoder.matches(request.getPassword(), organizer.getPasswordHash())) {
+            throw new UserException("Wrong password");
+        }
+
+        String token = jwtService.generateToken(organizer);
+
+        LoginOrganizerResponse response = new LoginOrganizerResponse();
+        response.setToken(token);
+        response.setEmail(organizer.getEmail());
+        return response;
     }
 }
